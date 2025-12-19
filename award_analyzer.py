@@ -6,7 +6,6 @@ Analyzes student performance data and determines appropriate awards.
 
 import csv
 import sys
-from pathlib import Path
 
 
 class AwardAnalyzer:
@@ -69,9 +68,15 @@ class AwardAnalyzer:
         if reading_score >= self.READING_ACHIEVEMENT_THRESHOLD:
             awards.append("Reading Achievement Award")
         
-        # Certificate of recognition for good performance
+        # Certificate of recognition for good performance (but not achievement level)
+        # Only given if no achievement awards or medals are received
+        has_achievement_or_medal = any(
+            award in ["Math Achievement Award", "Reading Achievement Award", 
+                     "Medal for Math and Reading"] 
+            for award in awards
+        )
         if (math_score >= self.CERTIFICATE_THRESHOLD or 
-            reading_score >= self.CERTIFICATE_THRESHOLD) and not awards:
+            reading_score >= self.CERTIFICATE_THRESHOLD) and not has_achievement_or_medal:
             awards.append("Certificate of Recognition")
         
         return awards
