@@ -1,0 +1,11 @@
+name,math_score,reading_score,is_new
+Alice Johnson,95,88,False
+Bob Smith,78,92,False
+Charlie Brown,85,85,False
+Diana Prince,45,50,True
+Emma Watson,92,96,False
+Frank Miller,65,70,False
+Grace Lee,88,82,False
+Henry Davis,50,55,False
+Iris Chen,98,99,False
+Jack Wilson,72,68,False
