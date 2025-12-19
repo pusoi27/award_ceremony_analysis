@@ -18,7 +18,7 @@ class TestGradeLevelIntegration(unittest.TestCase):
         students = base / "data" / "students_with_levels.csv"
         rules = base / "rules" / "rules_sample.json"
         grade_criteria = base / "rules" / "grade_level_criteria.json"
-        levels_excel = base / "Levels_By_grade.xlsx"
+        levels_excel = base / "data" / "Levels_By_grade.xlsx"
 
         # Run the full process
         df = process_awards(
@@ -36,17 +36,17 @@ class TestGradeLevelIntegration(unittest.TestCase):
         # Verify classifications match expectations
         rows = {row["StudentID"]: row for _, row in df.iterrows()}
 
-        # Alice (Grade 6, D35) -> BELOW GRADE LEVEL
-        self.assertEqual(rows[1]["GradeLevel_Classification"], "BELOW GRADE LEVEL")
+        # Alice (Grade 6, D35) -> Below (more than 40 pages below expected F80)
+        self.assertEqual(rows[1]["GradeLevel_Classification"], "Below")
 
-        # Bob (Grade 2, B80) -> AT GRADE LEVEL (using page_index comparison now)
-        self.assertEqual(rows[2]["GradeLevel_Classification"], "AT GRADE LEVEL")
+        # Bob (Grade 2, B80) -> KIS (within +/-40 pages of expected B80)
+        self.assertEqual(rows[2]["GradeLevel_Classification"], "KIS")
 
-        # Charlie (Grade 2, C100) -> ABOVE GRADE LEVEL
-        self.assertEqual(rows[3]["GradeLevel_Classification"], "ABOVE GRADE LEVEL")
+        # Charlie (Grade 2, C100) -> ASHR1 (approx +200 pages above KIS for math)
+        self.assertEqual(rows[3]["GradeLevel_Classification"], "ASHR1")
 
-        # Diana (Grade 2, 2A40) -> BELOW GRADE LEVEL
-        self.assertEqual(rows[4]["GradeLevel_Classification"], "BELOW GRADE LEVEL")
+        # Diana (Grade 2, 2A40) -> Below (more than 40 pages below expected B80)
+        self.assertEqual(rows[4]["GradeLevel_Classification"], "Below")
 
 
 if __name__ == "__main__":
