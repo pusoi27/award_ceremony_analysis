@@ -1,0 +1,31 @@
+{
+  "id_field": "StudentID",
+  "name_field": "Name",
+  "awards": [
+    {
+      "name": "Honor Roll",
+      "conditions": [
+        {"field": "GPA", "op": ">=", "value": 3.5},
+        {"field": "Attendance", "op": ">=", "value": 95}
+      ]
+    },
+    {
+      "name": "Perfect Attendance",
+      "conditions": [
+        {"field": "Attendance", "op": "==", "value": 100}
+      ]
+    },
+    {
+      "name": "Athletics Award",
+      "conditions": [
+        {"field": "SportsScore", "op": ">=", "value": 90}
+      ]
+    },
+    {
+      "name": "Arts Award",
+      "conditions": [
+        {"field": "MusicScore", "op": ">=", "value": 95}
+      ]
+    }
+  ]
+}

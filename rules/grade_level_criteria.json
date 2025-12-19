@@ -1,0 +1,9 @@
+{
+  "reading_levels": [
+    "7A", "6A", "5A", "4A", "3A", "2A", "AI", "AII", "BI", "BII", "CI", "CII", "DI", "DII", "EI", "EII", "FI", "FII", "GI", "GII", "HI", "HII", "II", "III", "J", "K", "L"
+  ],
+  "math_levels": [
+    "6A", "5A", "4A", "3A", "2A", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"
+  ],
+  "description": "Worksheet level progression hierarchy. Index position indicates advancement: 0=least advanced (e.g., 7A/6A), higher index=more advanced (e.g., L). For levels not in Levels_by_grade.xlsx, interpolate between known levels."
+}
