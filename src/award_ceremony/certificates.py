@@ -38,6 +38,9 @@ def _replace_placeholders(doc: Document, mapping: Dict[str, str]) -> None:
         if "junior pierre" in lower_text and mapping.get("name"):
             for r in p.runs:
                 r.text = r.text.replace("JUNIOR PIERRE", mapping["name"])
+        if "kumon subject program" in lower_text and mapping.get("success"):
+            for r in p.runs:
+                r.text = r.text.replace("Kumon subject Program", mapping["success"])
         if "the kumon math level 3a and kumon reading levels 7a & 6a" in lower_text and mapping.get("success"):
             for r in p.runs:
                 r.text = r.text.replace("The Kumon Math Level 3A and Kumon Reading Levels 7A & 6A", mapping["success"])
@@ -57,6 +60,10 @@ def _replace_placeholders(doc: Document, mapping: Dict[str, str]) -> None:
                         for p in cell.paragraphs:
                             for r in p.runs:
                                 r.text = r.text.replace("JUNIOR PIERRE", mapping["name"])
+                    if "kumon subject program" in lower_text and mapping.get("success"):
+                        for p in cell.paragraphs:
+                            for r in p.runs:
+                                r.text = r.text.replace("Kumon subject Program", mapping["success"])
                     if "the kumon math level 3a and kumon reading levels 7a & 6a" in lower_text and mapping.get("success"):
                         for p in cell.paragraphs:
                             for r in p.runs:
@@ -80,6 +87,38 @@ def _letter_part(level: Optional[str]) -> str:
     if m:
         return m.group(1)
     return s
+
+
+def _completed_level(current_level: Optional[str]) -> str:
+    """Get the completed level from current level (e.g., 'F70' -> 'E', '3A20' -> '4A')."""
+    if not current_level:
+        return ""
+    base = _letter_part(current_level)
+    if not base:
+        return ""
+    
+    # Level progression: 7A, 6A, 5A, 4A, 3A, 2A, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O...
+    # For numbered levels (7A-2A), decrement works backward (e.g., 3A -> 4A completed)
+    # For letter levels (A-O), go back one letter (e.g., F -> E completed)
+    
+    import re
+    # Check if it's a numbered level like 7A, 6A, etc.
+    if re.match(r'^\d+A$', base):
+        num = int(base[:-1])
+        if num < 7:
+            return f"{num + 1}A"
+        return base  # 7A has no previous
+    
+    # Single letter levels A-O
+    if len(base) == 1 and base.isalpha():
+        if base == 'A':
+            return '2A'
+        # Go back one letter: B->A, C->B, F->E, etc.
+        prev_letter = chr(ord(base) - 1)
+        return prev_letter
+    
+    # Multi-letter or special cases
+    return base
 
 
 def generate_certificates(
@@ -139,27 +178,42 @@ def generate_certificates(
             doc = Document()
             doc.add_heading('Certificate', level=0)
         # Build success text
-        # Build success details per subject
+        # Build success details per subject - show completed level for Award/Certificate, current level for Welcome
         math_level = None
         reading_level = None
+        math_current = None
+        reading_current = None
         for _, r in group.iterrows():
             subj = str(r.get('Subject', '')).strip().lower()
             norm = r.get('NormalizedLevel') or r.get('Highest WS Completed This Month')
-            base = _letter_part(norm)
-            if not base:
-                continue
+            completed = _completed_level(norm)
+            current = _letter_part(norm)
             if subj.startswith('math'):
-                math_level = base
+                math_level = completed
+                math_current = current
             elif subj.startswith('reading'):
-                reading_level = base
+                reading_level = completed
+                reading_current = current
         subjects_text = subjects_map.get(name, "")
         # Success text formatting to match template phrasing
         if diploma == 'Welcome':
-            success_text = subjects_text
+            # Welcome diplomas show current level in "Kumon Math A and Reading 5A Program" format
+            parts = []
+            if math_current:
+                parts.append(f"Kumon Math {math_current}")
+            if reading_current:
+                if parts:
+                    parts.append(f"and Reading {reading_current}")
+                else:
+                    parts.append(f"Reading {reading_current}")
+            if parts:
+                success_text = " ".join(parts) + " Program"
+            else:
+                success_text = subjects_text
         else:
             parts = []
             if math_level:
-                parts.append(f"The Kumon Math Level {math_level}")
+                parts.append(f"Kumon Math Level {math_level}")
             if reading_level:
                 if parts:
                     parts.append(f"and Kumon Reading Level {reading_level}")
@@ -212,6 +266,9 @@ def generate_certificates(
                         targets.append('JUNIOR PIERRE')
                     if key == 'success':
                         targets.append('The Kumon Math Level 3A and Kumon Reading Levels 7A & 6A')
+                        targets.append('Kumon Math Level 3A and Kumon Reading Levels 6A')
+                        targets.append('The Kumon Math Level 3A and Kumon Reading Levels 6A')
+                        targets.append('Kumon subject Program')
                     for t in targets:
                         if not t:
                             continue
@@ -236,9 +293,14 @@ def generate_certificates(
                                 if key == 'name' and 'JUNIOR PIERRE' in text:
                                     rng.Text = text.replace('JUNIOR PIERRE', val)
                                     text = rng.Text
-                                if key == 'success' and 'The Kumon Math Level 3A and Kumon Reading Levels 7A & 6A' in text:
-                                    rng.Text = text.replace('The Kumon Math Level 3A and Kumon Reading Levels 7A & 6A', val)
-                                    text = rng.Text
+                                if key == 'success':
+                                    for literal in ['The Kumon Math Level 3A and Kumon Reading Levels 7A & 6A',
+                                                   'Kumon Math Level 3A and Kumon Reading Levels 6A',
+                                                   'The Kumon Math Level 3A and Kumon Reading Levels 6A',
+                                                   'Kumon subject Program']:
+                                        if literal in text:
+                                            rng.Text = text.replace(literal, val)
+                                            text = rng.Text
                     except Exception:
                         continue
                 doc.Save()
